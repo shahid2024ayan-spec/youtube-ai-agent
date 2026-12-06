@@ -19,6 +19,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Restore topic history
+        uses: actions/cache@v4
+        with:
+          path: output/agent_memory.sqlite3
+          key: youtube-agent-memory-${{ github.run_id }}
+          restore-keys: |
+            youtube-agent-memory-
       - name: Install dependencies
         run: |
           sudo apt-get update
