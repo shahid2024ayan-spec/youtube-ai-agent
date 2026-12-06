@@ -8,9 +8,9 @@ vidIQ connection and this project's official YouTube API connection are separate
 4. Configure the OAuth consent screen and add your Google account as a test user while the app is in testing.
 5. Create an OAuth Client ID with application type **Desktop app**.
 6. Download its JSON file into the project folder as `client_secret.json`. Never commit it.
-7. Run a private test upload:
-   `python main.py --topic "test upload" --render --publish --privacy private`
-8. The terminal prints a Google authorization URL. Open it in the phone browser, approve the permissions and finish the localhost redirect. The program saves `token.json` locally.
+7. Run `python main.py --connect-youtube`.
+8. The terminal prints a Google authorization URL. Open it in the phone browser, approve the permissions and finish the localhost redirect. The program saves `token.json` locally and displays the channel it connected to.
+9. Test a private upload: `python main.py --topic "test upload" --render --publish --privacy private`.
 
 Review the private upload in YouTube Studio. Use `--privacy public` only when you explicitly want immediate public publishing. A scheduled upload must be private and use a future timezone-aware time.
 

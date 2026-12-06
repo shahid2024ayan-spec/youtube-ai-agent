@@ -18,24 +18,25 @@ python main.py --auto --render
 
 Output is saved in `output/<topic>/`: script, MP4, thumbnail, subtitles and metadata.
 
-## YouTube connection
+## Connect YouTube
 
-Follow [docs/YOUTUBE_OAUTH.md](docs/YOUTUBE_OAUTH.md). Create a Google Cloud project, enable YouTube Data API v3, download an OAuth Desktop client JSON as `client_secret.json`, then authorize with a private test upload:
+Follow [docs/YOUTUBE_OAUTH.md](docs/YOUTUBE_OAUTH.md). Once `client_secret.json` is in the project folder, run:
 
 ```bash
-python main.py --topic "test upload" --render --publish --privacy private
+python main.py --connect-youtube
 ```
 
-vidIQ channel connection is separate and does not grant this program upload access. Do not share OAuth files or tokens in chat.
+The Google authorization flow verifies the channel linked to the Google account you approve. This is separate from vidIQ. Do not share OAuth files or tokens in chat.
 
 ## Commands
 
 - `python main.py --research` — public trend signals.
 - `python main.py --auto --render` — select topic and make draft video.
 - `python main.py --topic "..." --render` — make a selected topic video.
+- `python main.py --connect-youtube` — authorize and verify your channel.
 - `python main.py --topic "..." --render --publish --privacy private` — upload privately.
 - Add `--privacy public` only when you explicitly intend immediate public publishing.
-- Use `--language "Roman Urdu"` for Roman Urdu script. Change `TTS_VOICE` in `.env` for narration voice.
+- Use `--language "Roman Urdu"` for Roman Urdu script. Set `TTS_VOICE=ur-PK-AsadNeural` in `.env` to try a native Urdu voice.
 
 ## Free-service and quality limits
 

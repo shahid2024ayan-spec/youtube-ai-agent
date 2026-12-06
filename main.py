@@ -4,12 +4,14 @@ import argparse
 import json
 from dotenv import load_dotenv
 from agent import YouTubeAgent
+from modules.youtube import connect_youtube
 
 
 def main() -> int:
     load_dotenv()
     p = argparse.ArgumentParser(description="Free-first YouTube video workflow")
     p.add_argument("--research", action="store_true")
+    p.add_argument("--connect-youtube", action="store_true", help="Authorize Google and verify the selected YouTube channel")
     p.add_argument("--topic")
     p.add_argument("--auto", action="store_true")
     p.add_argument("--render", action="store_true")
@@ -19,6 +21,9 @@ def main() -> int:
     p.add_argument("--language", default="English")
     p.add_argument("--output", default="output")
     args = p.parse_args()
+    if args.connect_youtube:
+        print(json.dumps(connect_youtube(), indent=2, ensure_ascii=False))
+        return 0
     agent = YouTubeAgent(args.output)
     if args.research:
         print(json.dumps(agent.research(), indent=2, ensure_ascii=False))

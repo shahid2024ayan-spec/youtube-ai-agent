@@ -1,4 +1,4 @@
-"""Official YouTube Data API OAuth and upload integration."""
+"""Official YouTube Data API OAuth, channel verification and upload integration."""
 import json
 import os
 from datetime import datetime, timezone
@@ -27,6 +27,24 @@ def youtube_service():
                 success_message="YouTube authorization complete. You may close this tab.")
         token.write_text(creds.to_json(), encoding="utf-8")
     return build("youtube", "v3", credentials=creds)
+
+
+def connect_youtube():
+    """Run OAuth if needed and return the channel belonging to the authorized Google account."""
+    yt = youtube_service()
+    data = yt.channels().list(part="snippet,statistics", mine=True).execute()
+    items = data.get("items", [])
+    if not items:
+        raise RuntimeError("Google authorization succeeded, but no YouTube channel was found for this account.")
+    channel = items[0]
+    return {
+        "channel_id": channel["id"],
+        "title": channel["snippet"]["title"],
+        "custom_url": channel["snippet"].get("customUrl"),
+        "subscriber_count": channel.get("statistics", {}).get("subscriberCount"),
+        "video_count": channel.get("statistics", {}).get("videoCount"),
+        "status": "connected",
+    }
 
 
 def upload_video(video_path, thumbnail_path, metadata_path, privacy="private", publish_at=None):
