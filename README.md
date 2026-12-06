@@ -1,8 +1,8 @@
 # YouTube AI Agent
 
-Free-first, Android-friendly single-agent workflow: trend research, original script drafts, narrated slide videos, thumbnails, subtitles, and optional YouTube uploads.
+Free-first, Android-friendly single-agent workflow: trend research, original script drafts, narrated slide videos, thumbnails, subtitles, optional YouTube uploads, and private channel analytics.
 
-**Honest status:** local content production and official YouTube Data API upload code are implemented. Direct upload still requires your own Google Cloud OAuth client and one-time Google authorization. Nothing uploads unless you explicitly use `--publish`. This project does not guarantee views, subscribers, or monetization.
+**Honest status:** local content production and official YouTube Data API upload code are implemented. Direct upload and private analytics require your own Google Cloud OAuth client and one-time Google authorization. Nothing uploads unless you explicitly use `--publish`. This project does not guarantee views, subscribers, or monetization.
 
 ## Android / Termux
 
@@ -20,13 +20,7 @@ Output is saved in `output/<topic>/`: script, MP4, thumbnail, subtitles and meta
 
 ## Connect YouTube
 
-Follow [docs/YOUTUBE_OAUTH.md](docs/YOUTUBE_OAUTH.md). Once `client_secret.json` is in the project folder, run:
-
-```bash
-python main.py --connect-youtube
-```
-
-The Google authorization flow verifies the channel linked to the Google account you approve. This is separate from vidIQ. Do not share OAuth files or tokens in chat.
+Follow [docs/YOUTUBE_OAUTH.md](docs/YOUTUBE_OAUTH.md). Once `client_secret.json` is in the project folder, run `python main.py --connect-youtube`. The Google authorization flow verifies the channel linked to the Google account you approve. This is separate from vidIQ. Do not share OAuth files or tokens in chat.
 
 ## Commands
 
@@ -34,6 +28,7 @@ The Google authorization flow verifies the channel linked to the Google account 
 - `python main.py --auto --render` — select topic and make draft video.
 - `python main.py --topic "..." --render` — make a selected topic video.
 - `python main.py --connect-youtube` — authorize and verify your channel.
+- `python main.py --analytics` — recent channel analytics.
 - `python main.py --topic "..." --render --publish --privacy private` — upload privately.
 - Add `--privacy public` only when you explicitly intend immediate public publishing.
 - Use `--language "Roman Urdu"` for Roman Urdu script. Set `TTS_VOICE=ur-PK-AsadNeural` in `.env` to try a native Urdu voice.
@@ -42,4 +37,4 @@ The Google authorization flow verifies the channel linked to the Google account 
 
 Google Trends RSS and Edge TTS are online third-party services; availability and terms can change. Edge TTS is not an unlimited guaranteed service. Google API quota and OAuth policies apply. The starter writer is template-based, not a hidden paid LLM; review and improve each script, add real demonstrations, and verify factual claims. Do not mass-produce repetitive low-value content or reuse copyrighted media without rights. The renderer makes slide-based videos, not studio footage.
 
-GitHub Actions is manual by default. See [docs/YOUTUBE_OAUTH.md](docs/YOUTUBE_OAUTH.md) before adding OAuth secrets or enabling automated publishing. Keep publishing private until reviewed.
+GitHub Actions can make two daily drafts; it is manual/approval-gated for uploads by default. Keep publishing private until reviewed.

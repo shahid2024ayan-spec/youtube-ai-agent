@@ -1,17 +1,20 @@
-"""Official YouTube Data API OAuth, channel verification and upload integration."""
+"""Official YouTube Data API OAuth, channel verification, uploads and analytics credentials."""
 import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.readonly"]
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube.readonly",
+    "https://www.googleapis.com/auth/yt-analytics.readonly",
+]
 
 
-def youtube_service():
+def youtube_credentials():
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from google_auth_oauthlib.flow import InstalledAppFlow
-    from googleapiclient.discovery import build
     token = Path(os.getenv("YOUTUBE_TOKEN_FILE", "token.json"))
     client = Path(os.getenv("YOUTUBE_CLIENT_SECRETS_FILE", "client_secret.json"))
     creds = Credentials.from_authorized_user_file(str(token), SCOPES) if token.exists() else None
@@ -26,11 +29,15 @@ def youtube_service():
                 authorization_prompt_message="Open this URL in your phone browser: {url}",
                 success_message="YouTube authorization complete. You may close this tab.")
         token.write_text(creds.to_json(), encoding="utf-8")
-    return build("youtube", "v3", credentials=creds)
+    return creds
+
+
+def youtube_service():
+    from googleapiclient.discovery import build
+    return build("youtube", "v3", credentials=youtube_credentials())
 
 
 def connect_youtube():
-    """Run OAuth if needed and return the channel belonging to the authorized Google account."""
     yt = youtube_service()
     data = yt.channels().list(part="snippet,statistics", mine=True).execute()
     items = data.get("items", [])
@@ -48,6 +55,7 @@ def connect_youtube():
 
 
 def upload_video(video_path, thumbnail_path, metadata_path, privacy="private", publish_at=None):
+    from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload
     video_path, thumbnail_path, metadata_path = Path(video_path), Path(thumbnail_path), Path(metadata_path)
     if not video_path.exists():
@@ -63,7 +71,7 @@ def upload_video(video_path, thumbnail_path, metadata_path, privacy="private", p
         status["publishAt"] = when.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
     body = {"snippet": {"title": meta["title"][:100], "description": meta["description"][:5000],
                         "tags": meta.get("tags", [])[:500], "categoryId": meta.get("categoryId", "27")}, "status": status}
-    yt = youtube_service()
+    yt = build("youtube", "v3", credentials=youtube_credentials())
     media = MediaFileUpload(str(video_path), mimetype="video/mp4", chunksize=-1, resumable=True)
     req = yt.videos().insert(part="snippet,status", body=body, media_body=media, notifySubscribers=False)
     response = None

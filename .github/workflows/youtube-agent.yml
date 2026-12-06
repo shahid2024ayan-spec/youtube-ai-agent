@@ -1,9 +1,11 @@
-name: YouTube AI Agent (manual by default)
+name: YouTube AI Agent (drafts by default)
 on:
+  schedule:
+    - cron: "0 8,16 * * *"
   workflow_dispatch:
     inputs:
       publish:
-        description: "Upload privately? Requires valid OAuth secrets and AUTO_PUBLISH=true."
+        description: "Upload privately? Requires OAuth secrets and AUTO_PUBLISH=true."
         required: true
         type: boolean
         default: false
@@ -24,7 +26,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
       - name: Configure OAuth secrets
-        if: ${{ inputs.publish && vars.AUTO_PUBLISH == 'true' }}
+        if: ${{ vars.AUTO_PUBLISH == 'true' && (github.event_name == 'schedule' || inputs.publish) }}
         env:
           CLIENT_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
           TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
@@ -33,11 +35,11 @@ jobs:
           test -n "$TOKEN_JSON" || (echo "Missing YOUTUBE_TOKEN_JSON" && exit 1)
           printf '%s' "$CLIENT_JSON" > client_secret.json
           printf '%s' "$TOKEN_JSON" > token.json
-      - name: Create draft
-        if: ${{ !inputs.publish || vars.AUTO_PUBLISH != 'true' }}
+      - name: Create draft video
+        if: ${{ vars.AUTO_PUBLISH != 'true' || (github.event_name == 'workflow_dispatch' && !inputs.publish) }}
         run: python main.py --auto --render
       - name: Upload privately
-        if: ${{ inputs.publish && vars.AUTO_PUBLISH == 'true' }}
+        if: ${{ vars.AUTO_PUBLISH == 'true' && (github.event_name == 'schedule' || inputs.publish) }}
         run: python main.py --auto --render --publish --privacy private
       - name: Save video output
         uses: actions/upload-artifact@v4
