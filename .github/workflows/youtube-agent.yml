@@ -1,0 +1,48 @@
+name: YouTube AI Agent (manual by default)
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Upload privately? Requires valid OAuth secrets and AUTO_PUBLISH=true."
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  create-video:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Configure OAuth secrets
+        if: ${{ inputs.publish && vars.AUTO_PUBLISH == 'true' }}
+        env:
+          CLIENT_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+          TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+        run: |
+          test -n "$CLIENT_JSON" || (echo "Missing YOUTUBE_CLIENT_SECRET_JSON" && exit 1)
+          test -n "$TOKEN_JSON" || (echo "Missing YOUTUBE_TOKEN_JSON" && exit 1)
+          printf '%s' "$CLIENT_JSON" > client_secret.json
+          printf '%s' "$TOKEN_JSON" > token.json
+      - name: Create draft
+        if: ${{ !inputs.publish || vars.AUTO_PUBLISH != 'true' }}
+        run: python main.py --auto --render
+      - name: Upload privately
+        if: ${{ inputs.publish && vars.AUTO_PUBLISH == 'true' }}
+        run: python main.py --auto --render --publish --privacy private
+      - name: Save video output
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-agent-output
+          path: output/
+          if-no-files-found: error
+          retention-days: 7

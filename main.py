@@ -1,34 +1,48 @@
-"""Entry point for the single-agent YouTube workflow."""
+"""CLI for the single-agent YouTube workflow."""
 from __future__ import annotations
-
 import argparse
 import json
-from pathlib import Path
-
+from dotenv import load_dotenv
 from agent import YouTubeAgent
 
 
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Free-first YouTube content assistant")
-    parser.add_argument("--research", action="store_true", help="Collect public trend signals")
-    parser.add_argument("--topic", help="Topic to draft a video about")
-    parser.add_argument("--language", default="English", help="Script language (default: English)")
-    parser.add_argument("--output", default="output", help="Output directory")
-    return parser
-
-
 def main() -> int:
-    args = build_parser().parse_args()
-    agent = YouTubeAgent(output_dir=Path(args.output))
+    load_dotenv()
+    p = argparse.ArgumentParser(description="Free-first YouTube video workflow")
+    p.add_argument("--research", action="store_true")
+    p.add_argument("--topic")
+    p.add_argument("--auto", action="store_true")
+    p.add_argument("--render", action="store_true")
+    p.add_argument("--publish", action="store_true")
+    p.add_argument("--privacy", choices=("private", "unlisted", "public"), default="private")
+    p.add_argument("--publish-at", help="Future timezone-aware ISO time, e.g. 2026-12-08T12:00:00Z")
+    p.add_argument("--language", default="English")
+    p.add_argument("--output", default="output")
+    args = p.parse_args()
+    agent = YouTubeAgent(args.output)
     if args.research:
-        results = agent.research()
-        print(json.dumps(results, indent=2, ensure_ascii=False))
+        print(json.dumps(agent.research(), indent=2, ensure_ascii=False))
         return 0
-    if args.topic:
-        brief = agent.create_draft(args.topic, language=args.language)
-        print(f"Draft saved: {brief['file']}")
+    if args.publish and not args.render:
+        p.error("--publish requires --render")
+    topic = args.topic
+    if args.auto:
+        topic = agent.choose_topic()
+        print("Selected topic:", topic)
+    if not topic:
+        p.print_help()
         return 0
-    print("Choose --research or --topic 'your topic'.")
+    draft = agent.create_draft(topic, args.language)
+    print("Script:", draft["script_path"])
+    if not args.render:
+        print("Draft saved. Add --render to create MP4.")
+        return 0
+    rendered = agent.render(draft)
+    print(json.dumps(rendered, indent=2))
+    if args.publish:
+        print(json.dumps(agent.publish(rendered, args.privacy, args.publish_at), indent=2))
+    else:
+        print("Not uploaded. Review video first; use --publish only when ready.")
     return 0
 
 

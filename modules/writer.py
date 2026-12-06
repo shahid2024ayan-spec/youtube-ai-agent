@@ -1,34 +1,44 @@
-"""Deterministic starter script generator; no external AI key required."""
-from __future__ import annotations
+"""Original structured script and metadata drafts; no LLM API required."""
+import re
+import hashlib
 
-from datetime import datetime, timezone
+
+def _slug(text):
+    value = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:48]
+    return value or hashlib.sha1(text.encode()).hexdigest()[:12]
 
 
-def create_script(topic: str, language: str = "English") -> dict:
+def create_script(topic, language="English"):
     topic = topic.strip()
     if not topic:
         raise ValueError("Topic cannot be empty.")
-
-    # This is a transparent starter template, not an LLM or factual research engine.
-    if language.lower() in {"roman urdu", "urdu roman"}:
+    roman = language.lower() in {"roman urdu", "urdu roman", "roman-urdu"}
+    if roman:
         sections = [
-            ("Hook", f"Kya aap jantay hain ke {topic} aap ke liye kyun important ho sakta hai?"),
-            ("Intro", f"Aaj hum {topic} ko simple aur practical andaaz mein samjhenge."),
-            ("Main points", f"Point 1: {topic} ki basic samajh hasil karein.\nPoint 2: Is ke faide aur limitations verify karein.\nPoint 3: Chhoti practical example ke zariye apply karein."),
-            ("Takeaway", f"{topic} ke bare mein koi bhi claim publish karne se pehle reliable sources se verify karein."),
-            ("Call to action", "Agar video useful lagi ho to subscribe karein aur apna sawal comments mein likhein."),
+            ("Hook", f"Kya aap {topic} seekhna chahte hain, lekin samajh nahi aa raha kahan se shuru karein?"),
+            ("Intro", "Is short mein hum is topic ko simple aur practical steps mein samjhenge."),
+            ("Step 1", "Sab se pehle basics samjhein. Ek chhota beginner project choose karein aur khud practice karein."),
+            ("Step 2", "Free tools se practice karein. Har roz ek chhota improvement karein aur apna kaam save karte rahein."),
+            ("Step 3", "Apne best 3 samples ka portfolio banayein. Client ko wohi kaam dikhayein jo aap khud kar sakte hain."),
+            ("Takeaway", "Kisi earning ya result ki guarantee nahi hoti. Skill, practice aur honest portfolio par focus karein."),
+            ("Call to action", "Aisi practical skills videos ke liye channel subscribe karein."),
         ]
+        description = f"{topic} ko beginner level par samjhein. Is video mein practical steps aur practice ideas share kiye gaye hain."
     else:
         sections = [
-            ("Hook", f"What if you could understand {topic} in just a few minutes?"),
-            ("Intro", f"In this video, we break {topic} into clear, practical ideas."),
-            ("Main points", f"1. Start with the core idea of {topic}.\n2. Check its benefits and limitations.\n3. Apply it through a simple, real-world example."),
-            ("Takeaway", f"Verify specific claims about {topic} with reliable sources before publishing."),
-            ("Call to action", "If this was useful, subscribe and leave your question in the comments."),
+            ("Hook", f"Want to understand {topic}, but not sure where to start?"),
+            ("Intro", "Here is a simple beginner-friendly way to approach it."),
+            ("Step 1", "Learn the basics first. Choose one small beginner project and complete it yourself."),
+            ("Step 2", "Practice with free tools. Improve one small thing each day and save your work."),
+            ("Step 3", "Build a portfolio with your three strongest samples. Show clients only work you can genuinely deliver."),
+            ("Takeaway", "No income or result is guaranteed. Focus on useful skills, consistent practice and an honest portfolio."),
+            ("Call to action", "Subscribe for practical beginner-friendly skills tutorials."),
         ]
-
-    markdown = f"# {topic}\n\n"
-    markdown += f"> Draft generated at {datetime.now(timezone.utc).isoformat()}\n\n"
-    markdown += "\n\n".join(f"## {heading}\n\n{body}" for heading, body in sections)
-    markdown += "\n"
-    return {"topic": topic, "language": language, "markdown": markdown}
+        description = f"A beginner-friendly introduction to {topic}, with practical steps and ideas for what to practice next. Verify factual claims before relying on them."
+    narration = " ".join(body for _, body in sections)
+    title = topic[:100]
+    metadata = {"title": title, "description": description, "tags": ["skills", "beginners", "graphicdesign", "aitools", "learning"], "categoryId": "27", "language": language}
+    markdown = f"# {title}\n\n**Language:** {language}\n\n"
+    markdown += "\n\n".join(f"## {h}\n\n{b}" for h, b in sections)
+    markdown += "\n\n## Before publishing\n\n- Verify factual claims.\n- Add a real demonstration or example.\n- Use only assets you own or are licensed to use.\n"
+    return {"topic": topic, "slug": _slug(topic), "language": language, "sections": sections, "narration": narration, "markdown": markdown, "metadata": metadata}
